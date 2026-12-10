@@ -1,0 +1,10 @@
+services:
+  booter:
+    image: ghcr.io/siderolabs/booter:v0.4.1 #Check for new version there is no latest tag
+    ports:
+      - "69:69/udp" 
+      - "50084:50084/tcp"
+    command:
+      - --disable-dhcp-proxy
+      - --api-advertise-address=${PXE_IPV4_ADDRESS}
+      - --talos-version=${TALOS_VERSION}
