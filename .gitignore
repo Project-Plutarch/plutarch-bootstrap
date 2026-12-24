@@ -1,0 +1,39 @@
+# Local environment files
+*env
+.env.*
+!.env.example
+!.env.examples
+
+# Terraform working directory, state, and plan files
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+
+# Local Terraform inputs and overrides
+*.tfvars
+.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Exported cluster credentials
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+talosconfig
+talosconfig.*
+*.talosconfig
+
+# PowerShell literal plan name and local backend files
+$planPath
+*.tfstate*
+.terraform.tfstate.lock.info
+
+# Helm generates private keys in the rendered manifest
+/cilium/cilium.yaml
