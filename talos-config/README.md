@@ -1,5 +1,10 @@
 # Talos cluster bootstrap
 
+When the LLDP extension is selected, Terraform supplies its required service
+configuration. Without it, Talos waits for the extension during startup and
+can eventually restart the node when the boot sequence times out. The supplied
+configuration keeps the extension's default settings.
+
 Keep plutarch-config beside plutarch-bootstrap. Run the commands below from
 plutarch-bootstrap/talos-config. Terraform stores state in the sibling
 plutarch-config/bootstrap/talos-config directory. For an existing cluster,
@@ -22,10 +27,10 @@ Export the client configurations in PowerShell.
 
 From talos-config, run the PowerShell script to render and apply Cilium.
 
-    ../cilium/create-cilium.ps1
+    ../cilium/deploy-cilium.ps1
 
-Helm generates private keys in cilium.yaml. Keep the rendered manifest in
-plutarch-config/bootstrap/talos-config and use it for repeat applies.
+Helm can generate private keys in the rendered Cilium manifest. Keep it in
+plutarch-config/bootstrap/cilium and follow the Cilium README for updates.
 ## Requirements
 
 | Name | Version |

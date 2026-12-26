@@ -1,0 +1,7 @@
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: lldpd
+configFiles:
+  - mountPath: /usr/local/etc/lldp/lldpd.conf
+    content: |
+      # Use the extension's default LLDP settings.

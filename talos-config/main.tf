@@ -32,8 +32,9 @@ resource "talos_machine_configuration_apply" "controlplane" {
       hostname     = each.value.hostname == null ? format("%s-cp-%s", var.cluster_name, index(keys(var.node_data.controlplanes), each.key)) : each.value.hostname
       install_disk = each.value.install_disk
     }),
-    file("${path.module}/files/cp-scheduling.yaml"),
-    file("${path.module}/files/disable-default-cni.yaml"),
+    file("${path.module}/files/control-plane-workload-scheduling.yaml"),
+    file("${path.module}/files/disable-default-kubernetes-cni.yaml"),
+    file("${path.module}/files/kubelet-serving-certificates.yaml"),
     yamlencode({
       machine = {
         install = {
@@ -41,7 +42,9 @@ resource "talos_machine_configuration_apply" "controlplane" {
         }
       }
     }),
-    ], var.talos_vip == null ? [] : [
+    ], contains(var.talos_extensions, "siderolabs/lldpd") ? [
+    file("${path.module}/files/lldpd-config.yaml"),
+    ] : [], var.talos_vip == null ? [] : [
     templatefile("${path.module}/templates/talos-vip.yaml.tmpl", {
       vip_address   = var.talos_vip.address
       vip_interface = coalesce(each.value.vip_interface, var.talos_vip.interface)
@@ -54,12 +57,13 @@ resource "talos_machine_configuration_apply" "worker" {
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   for_each                    = var.node_data.workers
   node                        = each.key
-  config_patches = [
+  config_patches = concat([
     templatefile("${path.module}/templates/install-disk-and-hostname.yaml.tmpl", {
       hostname     = each.value.hostname == null ? format("%s-worker-%s", var.cluster_name, index(keys(var.node_data.workers), each.key)) : each.value.hostname
       install_disk = each.value.install_disk
     }),
-    file("${path.module}/files/disable-default-cni.yaml"),
+    file("${path.module}/files/disable-default-kubernetes-cni.yaml"),
+    file("${path.module}/files/kubelet-serving-certificates.yaml"),
     yamlencode({
       machine = {
         install = {
@@ -67,7 +71,9 @@ resource "talos_machine_configuration_apply" "worker" {
         }
       }
     }),
-  ]
+    ], contains(var.talos_extensions, "siderolabs/lldpd") ? [
+    file("${path.module}/files/lldpd-config.yaml"),
+  ] : [])
 }
 
 resource "talos_machine_bootstrap" "this" {

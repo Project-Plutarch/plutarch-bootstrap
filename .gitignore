@@ -2,7 +2,6 @@
 *env
 .env.*
 !.env.example
-!.env.examples
 
 # Terraform working directory, state, and plan files
 .terraform/
