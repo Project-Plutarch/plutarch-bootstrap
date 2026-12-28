@@ -1,0 +1,14 @@
+apiVersion: v1alpha1
+kind: LinkConfig
+name: ${jsonencode(interface)}
+addresses:
+  - address: ${jsonencode(address)}
+routes:
+  - gateway: ${jsonencode(gateway)}
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+%{ for server in nameservers ~}
+  - address: ${jsonencode(server)}
+%{ endfor ~}

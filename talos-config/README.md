@@ -14,6 +14,16 @@ Place terraform.tfvars in that directory with cluster_name, cluster_endpoint,
 node_data and talos_extensions. See variables.tf for the node fields and optional
 talos_vip. For a new cluster, boot the machines into Talos maintenance mode.
 
+Networking is optional. Without these settings nodes use DHCP and the Talos
+default Pod and Service ranges.
+
+- `network` on a node sets a fixed address: `interface`, `address` (CIDR),
+  `gateway` and `nameservers`. `ip` must be the same address, without the prefix.
+  Also reserve it on the DHCP server, so the node keeps it in maintenance mode.
+- `pod_subnets` and `service_subnets` set the cluster ranges. Choose them before
+  the cluster is created; do not change them on a running cluster.
+- `node_subnets` selects which node address the kubelet and etcd use.
+
     terraform init
     terraform state list
     terraform plan -var-file=../../plutarch-config/bootstrap/talos-config/terraform.tfvars

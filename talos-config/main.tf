@@ -27,13 +27,16 @@ resource "talos_machine_configuration_apply" "controlplane" {
   machine_configuration_input = data.talos_machine_configuration.controlplane.machine_configuration
   for_each                    = var.node_data.controlplanes
   node                        = each.value.ip
-  config_patches = concat([
+  config_patches = concat(local.control_plane_network_patches, [
     templatefile("${path.module}/templates/install-disk-and-hostname.yaml.tmpl", {
       hostname     = each.value.hostname == null ? format("%s-cp-%s", var.cluster_name, index(keys(var.node_data.controlplanes), each.key)) : each.value.hostname
       install_disk = each.value.install_disk
     }),
     file("${path.module}/files/control-plane-workload-scheduling.yaml"),
     file("${path.module}/files/disable-default-kubernetes-cni.yaml"),
+    ], each.value.network == null ? [] : [
+    templatefile("${path.module}/templates/static-network.yaml.tmpl", each.value.network),
+    ], [
     file("${path.module}/files/kubelet-serving-certificates.yaml"),
     yamlencode({
       machine = {
@@ -57,12 +60,15 @@ resource "talos_machine_configuration_apply" "worker" {
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   for_each                    = var.node_data.workers
   node                        = each.key
-  config_patches = concat([
+  config_patches = concat(local.cluster_network_patches, [
     templatefile("${path.module}/templates/install-disk-and-hostname.yaml.tmpl", {
       hostname     = each.value.hostname == null ? format("%s-worker-%s", var.cluster_name, index(keys(var.node_data.workers), each.key)) : each.value.hostname
       install_disk = each.value.install_disk
     }),
     file("${path.module}/files/disable-default-kubernetes-cni.yaml"),
+    ], each.value.network == null ? [] : [
+    templatefile("${path.module}/templates/static-network.yaml.tmpl", each.value.network),
+    ], [
     file("${path.module}/files/kubelet-serving-certificates.yaml"),
     yamlencode({
       machine = {

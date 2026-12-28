@@ -25,11 +25,23 @@ variable "node_data" {
       install_disk  = string
       hostname      = optional(string)
       ip            = string
+      network = optional(object({
+        interface   = string
+        address     = string
+        gateway     = string
+        nameservers = list(string)
+      }))
     }))
     workers = map(object({
       install_disk = string
       hostname     = optional(string)
       ip           = string
+      network = optional(object({
+        interface   = string
+        address     = string
+        gateway     = string
+        nameservers = list(string)
+      }))
     }))
   })
 }
@@ -37,4 +49,22 @@ variable "node_data" {
 variable "talos_extensions" {
   description = "Drivers for the Talos Image"
   type        = list(string)
+}
+
+variable "pod_subnets" {
+  description = "Optional Pod CIDRs. Leave unset for the Talos default. Only for new clusters."
+  type        = list(string)
+  default     = null
+}
+
+variable "service_subnets" {
+  description = "Optional Service CIDRs. Leave unset for the Talos default. Only for new clusters."
+  type        = list(string)
+  default     = null
+}
+
+variable "node_subnets" {
+  description = "Optional node network CIDRs used to select the kubelet and etcd addresses."
+  type        = list(string)
+  default     = null
 }
