@@ -68,3 +68,9 @@ variable "node_subnets" {
   type        = list(string)
   default     = null
 }
+
+variable "control_plane_patches" {
+  description = "Optional extra Talos config patches (YAML) applied to every control-plane node."
+  type        = list(string)
+  default     = []
+}
