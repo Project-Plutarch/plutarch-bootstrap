@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)] [ValidateSet("dev", "production", "ai")] [string]$Environment,
     [Parameter(Mandatory)] [string]$ClusterName,
-    [Parameter(Mandatory)] [ValidateRange(1, 255)] [int]$ClusterId
+    [Parameter(Mandatory)] [ValidateRange(1, 255)] [int]$ClusterId,
+    [switch]$Gateway # install the Gateway API definitions first
 )
 
 $config = Resolve-Path "$PSScriptRoot/../../plutarch-config/bootstrap/$Environment" -ErrorAction Stop
@@ -22,6 +23,9 @@ helm template cilium cilium/cilium `
     --set k8sClientRateLimit.qps=30 `
     --set k8sClientRateLimit.burst=60 `
     --set kubeProxyReplacement=true `
+    --set "gatewayAPI.enabled=$(([bool]$Gateway).ToString().ToLower())" `
+    --set "gatewayAPI.enableAlpn=$(([bool]$Gateway).ToString().ToLower())" `
+    --set-string "gatewayAPI.gatewayClass.create=$(([bool]$Gateway).ToString().ToLower())" `
     --set 'securityContext.capabilities.ciliumAgent={CHOWN,KILL,NET_ADMIN,NET_RAW,IPC_LOCK,SYS_ADMIN,SYS_RESOURCE,DAC_OVERRIDE,FOWNER,SETGID,SETUID}' `
     --set 'securityContext.capabilities.cleanCiliumState={NET_ADMIN,SYS_ADMIN,SYS_RESOURCE}' `
     --set cgroup.autoMount.enabled=false `

@@ -14,6 +14,28 @@ locals {
     }),
   ]
 
+  # Formats the data disk, mounts it at /var/mnt/longhorn and exposes it to the kubelet.
+  data_disk_patches = [
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "UserVolumeConfig"
+      name       = "longhorn"
+      provisioning = {
+        diskSelector = { match = "!system_disk" }
+        minSize      = "100GB"
+        grow         = true
+      }
+    }),
+    yamlencode({
+      machine = { kubelet = { extraMounts = [{
+        destination = "/var/mnt/longhorn"
+        source      = "/var/mnt/longhorn"
+        type        = "bind"
+        options     = ["bind", "rshared", "rw"]
+      }] } }
+    }),
+  ]
+
   control_plane_patches = [
     yamlencode({
       cluster = {
@@ -50,6 +72,7 @@ resource "talos_machine_configuration_apply" "node" {
   config_patches = concat(
     local.common_patches,
     each.value.role == "controlplane" ? local.control_plane_patches : [],
+    each.value.data_disk_gb == null ? [] : local.data_disk_patches,
     [yamlencode({ apiVersion = "v1alpha1", kind = "HostnameConfig", hostname = each.key, auto = "off" })],
   )
 }

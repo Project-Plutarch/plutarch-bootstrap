@@ -41,6 +41,21 @@ resource "proxmox_virtual_environment_vm" "node" {
     ssd          = true
   }
 
+  # Optional second disk for cluster storage such as Longhorn.
+  dynamic "disk" {
+    for_each = each.value.data_disk_gb == null ? [] : [each.value.data_disk_gb]
+
+    content {
+      datastore_id = each.value.datastore
+      interface    = "scsi1"
+      size         = disk.value
+      file_format  = "raw"
+      iothread     = true
+      discard      = "on"
+      ssd          = true
+    }
+  }
+
   cdrom {
     interface = "ide2"
     file_id   = proxmox_download_file.talos[each.value.proxmox_node].id
